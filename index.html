@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Models Hub | Compare Top Open Source LLMs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.active {
+            transform: scale(2.5);
+            background: var(--accent);
+        }
+
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -2;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-glow-1 { top: -200px; left: -200px; background: var(--primary); }
+        .bg-glow-2 { bottom: -200px; right: -200px; background: var(--secondary); animation-delay: -5s; }
+        .bg-glow-3 { top: 50%; left: 50%; background: var(--accent); animation-delay: -10s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -50px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.25rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.9), transparent);
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 5% 4rem;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .hero-badge span {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease 0.1s forwards;
+            opacity: 0;
+        }
+
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: none;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--light);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            padding: 3rem 5%;
+            background: var(--glass);
+            border-y: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+        }
+
+        /* Model Cards */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .model-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .model-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .model-card:hover::before {
+            opacity: 1;
+        }
+
+        .model-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .model-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .model-info h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .model-info span {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .model-description {
+            color: var(--gray);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .model-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .model-stat {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+        }
+
+        .model-stat-label {
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .model-stat-value {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .model-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag {
+            padding: 0.35rem 0.75rem;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .model-links {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .model-links a {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .model-links .github-link {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+            border: 1px solid var(--glass-border);
+        }
+
+        .model-links .github-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--gray);
+        }
+
+        .model-links .demo-link {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .model-links .demo-link:hover {
+            opacity: 0.9;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .comparison-table-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow-x: auto;
+            border-radius: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .comparison-table th:first-child {
+            border-radius: 20px 0 0 0;
+        }
+
+        .comparison-table th:last-child {
+            border-radius: 0 20px 0 0;
+        }
+
+        .comparison-table td {
+            font-size: 0.95rem;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .comparison-table .model-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .comparison-table .model-cell-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rating-stars {
+            color: var(--warning);
+        }
+
+        .check-icon {
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+        .cross-icon {
+            color: var(--danger);
+            font-size: 1.2rem;
+        }
+
+        /* Performance Chart */
+        .chart-section {
+            background: var(--darker);
+        }
+
+        .chart-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+        }
+
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .chart-bar {
+            display: grid;
+            grid-template-columns: 150px 1fr 80px;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .chart-bar-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .chart-bar-track {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 0;
+        }
+
+        .chart-bar-value {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: right;
+        }
+
+        /* Use Cases */
+        .use-cases-section {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .use-case-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .use-case-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .use-case-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .use-case-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .use-case-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-content {
+            max-width: 700px;
+        }
+
+        .cta h2 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 5%;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-bar {
+                grid-template-columns: 100px 1fr 60px;
+                gap: 1rem;
+            }
+            
+            .cursor { display: none; }
+            body { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    
+    <div class="cursor"></div>
+    
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">🤖</div>
+            AI Models Hub
+        </div>
+        <ul class="nav-links">
+            <li><a href="#models">Models</a></li>
+            <li><a href="#comparison">Comparison</a></li>
+            <li><a href="#performance">Performance</a></li>
+            <li><a href="#use-cases">Use Cases</a></li>
+        </ul>
+    </nav>
+    
+    <section class="hero">
+        <div class="hero-badge">
+            <span></span>
+            10+ Open Source Models Updated for 2025
+        </div>
+        <h1>Compare Top Open Source <span class="gradient">AI Models</span></h1>
+        <p>
+            Explore the most powerful open source LLMs, compare their capabilities, 
+            performance benchmarks, and find the perfect model for your needs.
+        </p>
+        <div class="hero-buttons">
+            <a href="#models" class="btn btn-primary">
+                Explore Models
+            </a>
+            <a href="#comparison" class="btn btn-secondary">
+                View Comparison
+            </a>
+        </div>
+    </section>
+    
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-value">10+</div>
+            <div class="stat-label">Models Compared</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">700B+</div>
+            <div class="stat-label">Total Parameters</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">MIT</div>
+            <div class="stat-label">Open Source Licenses</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">Free</div>
+            <div class="stat-label">To Use & Modify</div>
+        </div>
+    </div>
+    
+    <section id="models">
+        <div class="section-header reveal">
+            <p class="section-tag">Explore</p>
+            <h2 class="section-title">Top Open Source AI Models</h2>
+        </div>
+        <div class="models-grid">
+            <!-- Model 1: Llama 3.1 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">L</div>
+                    <div class="model-info">
+                        <h3>Llama 3.1 405B</h3>
+                        <span>Meta AI • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Meta's most capable open model with 405 billion parameters. State-of-the-art performance on 
+                    many benchmarks, supporting 8 languages and 128K context window.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">405B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">8+</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Llama 3.1</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Code Generation</span>
+                    <span class="tag">Reasoning</span>
+                    <span class="tag">Multilingual</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://github.com/meta-llama/llama3" class="github-link" target="_blank">GitHub</a>
+                    <a href="https://llama.meta.com" class="demo-link" target="_blank">Demo</a>
+                </div>
+            </div>
+            
+            <!-- Model 2: Mistral Large 2 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">M</div>
+                    <div class="model-info">
+                        <h3>Mistral Large 2</h3>
+                        <span>Mistral AI • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    French AI startup's flagship model with strong reasoning, coding abilities, 
+                    and instruction following. Excellent performance with faster inference.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">123B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">10+</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Mistral</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Fast Inference</span>
+                    <span class="tag">Instruction Tuning</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://github.com/mistralai/mistral-finetune" class="github-link" target="_blank">GitHub</a>
+                    <a href="https://mistral.ai" class="demo-link" target="_blank">Demo</a>
+                </div>
+            </div>
+            
+            <!-- Model 3: Gemma 2 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e);">G</div>
+                    <div class="model-info">
+                        <h3>Gemma 2 27B</h3>
+                        <span>Google • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Google's latest open model family with 27B parameters. Delivers exceptional 
+                    performance with efficient inference and strong safety measures.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">27B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">8K / 32K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">English</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Gemma</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Efficient</span>
+                    <span class="tag">Safety Focused</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://huggingface.co/google/gemma-2-27b-it" class="github-link" target="_blank">HuggingFace</a>
+                    <a href="https://ai.google.dev/gemma" class="demo-link" target="_blank">Demo</a>
+                </div>
+            </div>
+            
+            <!-- Model 4: Qwen 2.5 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Q</div>
+                    <div class="model-info">
+                        <h3>Qwen 2.5 72B</h3>
+                        <span>Alibaba • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Alibaba's powerful multilingual model with 72B parameters. Excellent Chinese 
+                    language support and strong mathematical reasoning capabilities.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">72B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">15+</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Apache 2.0</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Chinese</span>
+                    <span class="tag">Math</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://github.com/QwenLM/Qwen2.5" class="github-link" target="_blank">GitHub</a>
+                    <a href="https://huggingface.co/Qwen/Qwen2.5-72B" class="demo-link" target="_blank">HuggingFace</a>
+                </div>
+            </div>
+            
+            <!-- Model 5: Command R+ -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #10b981, #059669);">C</div>
+                    <div class="model-info">
+                        <h3>Command R+</h3>
+                        <span>Cohere • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Enterprise-focused model optimized for RAG and tool use. Strong performance 
+                    on business tasks with 128K context window.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">104B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">10+</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Cohere</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">RAG</span>
+                    <span class="tag">Enterprise</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://cohere.com/command-r-plus" class="github-link" target="_blank">Website</a>
+                </div>
+            </div>
+            
+            <!-- Model 6: DeepSeek V2 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #6366f1, #3b82f6);">D</div>
+                    <div class="model-info">
+                        <h3>DeepSeek V2</h3>
+                        <span>DeepSeek AI • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Mixture-of-experts model with 236B total parameters. Cost-efficient inference 
+                    with excellent reasoning and coding abilities.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">236B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">EN/CN</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">DeepSeek</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Mixture of Experts</span>
+                    <span class="tag">Cost Efficient</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://github.com/deepseek-ai/DeepSeek-V2" class="github-link" target="_blank">GitHub</a>
+                </div>
+            </div>
+            
+            <!-- Model 7: Yi-34B -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">Y</div>
+                    <div class="model-info">
+                        <h3>Yi-34B Chat</h3>
+                        <span>01.AI • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    34B parameter model with strong English and Chinese capabilities. Created by 
+                    former Google AI lead Kai-Fu Lee's company.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">34B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">200K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">EN/CN</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Apache 2.0</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Long Context</span>
+                    <span class="tag">Bilingual</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://huggingface.co/01-ai/Yi-34B-Chat" class="github-link" target="_blank">HuggingFace</a>
+                </div>
+            </div>
+            
+            <!-- Model 8: Falcon 2 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">F</div>
+                    <div class="model-info">
+                        <h3>Falcon 2 11B</h3>
+                        <span>Technology Innovation Institute • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    UAE's TII推出的最新模型，具有卓越的阿拉伯语能力和多语言支持。高效推理，适合边缘部署。
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">11B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">128K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">Multi</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Falcon</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Arabic</span>
+                    <span class="tag">Edge Deploy</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://huggingface.co/tiiuae/falcon-2" class="github-link" target="_blank">HuggingFace</a>
+                </div>
+            </div>
+            
+            <!-- Model 9: Aya 23 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">A</div>
+                    <div class="model-info">
+                        <h3>Aya 23 8B</h3>
+                        <span>Cohere • 2024</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Research model focused on underrepresented languages. Covers 23 languages 
+                    including many low-resource languages globally.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">8B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">8K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">23</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">Apache 2.0</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Low Resource</span>
+                    <span class="tag">Research</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://huggingface.co/CohereForAI/aya-23-8B" class="github-link" target="_blank">HuggingFace</a>
+                </div>
+            </div>
+            
+            <!-- Model 10: Phi-4 -->
+            <div class="model-card reveal">
+                <div class="model-header">
+                    <div class="model-icon" style="background: linear-gradient(135deg, #10b981, #059669);">P</div>
+                    <div class="model-info">
+                        <h3>Phi-4</h3>
+                        <span>Microsoft • 2025</span>
+                    </div>
+                </div>
+                <p class="model-description">
+                    Microsoft's latest small language model with exceptional reasoning. 
+                    Trained on synthetic data, competitive with much larger models.
+                </p>
+                <div class="model-stats">
+                    <div class="model-stat">
+                        <div class="model-stat-label">Parameters</div>
+                        <div class="model-stat-value">14B</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Context</div>
+                        <div class="model-stat-value">16K</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">Languages</div>
+                        <div class="model-stat-value">English</div>
+                    </div>
+                    <div class="model-stat">
+                        <div class="model-stat-label">License</div>
+                        <div class="model-stat-value">MIT</div>
+                    </div>
+                </div>
+                <div class="model-tags">
+                    <span class="tag">Small but Mighty</span>
+                    <span class="tag">Reasoning</span>
+                </div>
+                <div class="model-links">
+                    <a href="https://huggingface.co/microsoft/phi-4" class="github-link" target="_blank">HuggingFace</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="comparison-section" id="comparison">
+        <div class="section-header reveal">
+            <p class="section-tag">Side by Side</p>
+            <h2 class="section-title">Detailed Comparison</h2>
+        </div>
+        <div class="comparison-table-wrapper reveal">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Parameters</th>
+                        <th>Context</th>
+                        <th>Coding</th>
+                        <th>Reasoning</th>
+                        <th>Multilingual</th>
+                        <th>Speed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">L</div>
+                                Llama 3.1 405B
+                            </div>
+                        </td>
+                        <td>405B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Medium</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">M</div>
+                                Mistral Large 2
+                            </div>
+                        </td>
+                        <td>123B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #ec4899, #f43f5e);">G</div>
+                                Gemma 2 27B
+                            </div>
+                        </td>
+                        <td>27B</td>
+                        <td>32K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="cross-icon">✗</span></td>
+                        <td>Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Q</div>
+                                Qwen 2.5 72B
+                            </div>
+                        </td>
+                        <td>72B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Medium</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #10b981, #059669);">C</div>
+                                Command R+
+                            </div>
+                        </td>
+                        <td>104B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Medium</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #6366f1, #3b82f6);">D</div>
+                                DeepSeek V2
+                            </div>
+                        </td>
+                        <td>236B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">Y</div>
+                                Yi-34B
+                            </div>
+                        </td>
+                        <td>34B</td>
+                        <td>200K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">F</div>
+                                Falcon 2 11B
+                            </div>
+                        </td>
+                        <td>11B</td>
+                        <td>128K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Very Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">A</div>
+                                Aya 23 8B
+                            </div>
+                        </td>
+                        <td>8B</td>
+                        <td>8K</td>
+                        <td><span class="cross-icon">✗</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td>Very Fast</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="model-cell">
+                                <div class="model-cell-icon" style="background: linear-gradient(135deg, #10b981, #059669);">P</div>
+                                Phi-4
+                            </div>
+                        </td>
+                        <td>14B</td>
+                        <td>16K</td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="check-icon">✓</span></td>
+                        <td><span class="cross-icon">✗</span></td>
+                        <td>Very Fast</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    
+    <section class="chart-section" id="performance">
+        <div class="section-header reveal">
+            <p class="section-tag">Benchmarks</p>
+            <h2 class="section-title">Performance Comparison</h2>
+        </div>
+        <div class="chart-container reveal">
+            <div class="chart-bars">
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Llama 3.1 405B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #6366f1, #8b5cf6);" data-width="95"></div>
+                    </div>
+                    <div class="chart-bar-value">95%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Mistral Large 2</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #06b6d4, #0891b2);" data-width="90"></div>
+                    </div>
+                    <div class="chart-bar-value">90%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Qwen 2.5 72B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #f59e0b, #d97706);" data-width="88"></div>
+                    </div>
+                    <div class="chart-bar-value">88%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">DeepSeek V2</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #3b82f6, #2563eb);" data-width="87"></div>
+                    </div>
+                    <div class="chart-bar-value">87%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Gemma 2 27B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #ec4899, #f43f5e);" data-width="85"></div>
+                    </div>
+                    <div class="chart-bar-value">85%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Command R+</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #10b981, #059669);" data-width="84"></div>
+                    </div>
+                    <div class="chart-bar-value">84%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Yi-34B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #ef4444, #dc2626);" data-width="82"></div>
+                    </div>
+                    <div class="chart-bar-value">82%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Falcon 2 11B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #8b5cf6, #7c3aed);" data-width="78"></div>
+                    </div>
+                    <div class="chart-bar-value">78%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Phi-4</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #10b981, #059669);" data-width="80"></div>
+                    </div>
+                    <div class="chart-bar-value">80%</div>
+                </div>
+                <div class="chart-bar">
+                    <div class="chart-bar-label">Aya 23 8B</div>
+                    <div class="chart-bar-track">
+                        <div class="chart-bar-fill" style="background: linear-gradient(90deg, #06b6d4, #0891b2);" data-width="72"></div>
+                    </div>
+                    <div class="chart-bar-value">72%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="use-cases-section" id="use-cases">
+        <div class="section-header reveal">
+            <p class="section-tag">Applications</p>
+            <h2 class="section-title">Recommended Use Cases</h2>
+        </div>
+        <div class="use-cases-grid">
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">💻</div>
+                <h3>Code Generation</h3>
+                <p><strong>Best: Llama 3.1, Mistral, Qwen</strong><br>Complex coding tasks, debugging, and full-stack development.</p>
+            </div>
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">🧮</div>
+                <h3>Math & Reasoning</h3>
+                <p><strong>Best: Phi-4, DeepSeek, Llama</strong><br>Solving complex mathematical problems and logical reasoning.</p>
+            </div>
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">🌐</div>
+                <h3>Multilingual</h3>
+                <p><strong>Best: Qwen, Yi, Aya 23</strong><br>Translation, content creation in multiple languages.</p>
+            </div>
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">📚</div>
+                <h3>Long Context</h3>
+                <p><strong>Best: Yi-34B, Llama 3.1</strong><br>Document analysis, RAG, books summarization.</p>
+            </div>
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">⚡</div>
+                <h3>Fast Inference</h3>
+                <p><strong>Best: Falcon 2, Phi-4, Gemma</strong><br>Real-time applications, edge deployment.</p>
+            </div>
+            <div class="use-case-card reveal">
+                <div class="use-case-icon">🏢</div>
+                <h3>Enterprise RAG</h3>
+                <p><strong>Best: Command R+, Llama 3.1</strong><br>Business document search, knowledge bases.</p>
+            </div>
+        </div>
+    </section>
+    
+    <section class="cta-section">
+        <div class="cta-content reveal">
+            <h2>Ready to Build with Open Source AI?</h2>
+            <p>All these models are free to use, modify, and deploy. Start experimenting today and find the perfect model for your needs.</p>
+            <div class="hero-buttons">
+                <a href="https://huggingface.co/models" class="btn btn-primary" target="_blank">Explore on HuggingFace</a>
+                <a href="https://github.com/topics/open-source-llm" class="btn btn-secondary" target="_blank">View on GitHub</a>
+            </div>
+        </div>
+    </section>
+    
+    <footer>
+        <p>AI Models Hub © 2025 | Data updated February 2025 | Built with 🤖</p>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 8 + 'px';
+            cursor.style.top = e.clientY - 8 + 'px';
+        });
+        
+        document.querySelectorAll('a, button, .model-card, .use-case-card').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('active'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('active'));
+        });
+        
+        // Scroll Reveal
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const revealPoint = 150;
+                
+                if (elementTop < windowHeight - revealPoint) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', reveal);
+        reveal();
+        
+        // Animate Chart Bars
+        function animateCharts() {
+            const bars = document.querySelectorAll('.chart-bar-fill');
+            
+            bars.forEach(bar => {
+                const width = bar.getAttribute('data-width');
+                setTimeout(() => {
+                    bar.style.width = width + '%';
+                }, 200);
+            });
+        }
+        
+        const chartSection = document.querySelector('.chart-section');
+        const chartObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCharts();
+                    chartObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+        
+        chartObserver.observe(chartSection);
+        
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
